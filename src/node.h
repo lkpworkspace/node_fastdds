@@ -1,0 +1,51 @@
+/****************************************************************************
+Copyright (c) 2019, 李柯鹏
+All rights reserved.
+
+Author: 李柯鹏 <likepeng0418@163.com>
+****************************************************************************/
+#pragma once
+#include <string>
+#include <memory>
+#include <functional>
+
+#include <fastdds/dds/domain/DomainParticipantFactory.hpp>
+#include <fastdds/dds/domain/DomainParticipant.hpp>
+#include <fastdds/dds/topic/TypeSupport.hpp>
+#include <fastdds/dds/subscriber/Subscriber.hpp>
+#include <fastdds/dds/subscriber/DataReader.hpp>
+#include <fastdds/dds/subscriber/DataReaderListener.hpp>
+#include <fastdds/dds/subscriber/qos/DataReaderQos.hpp>
+#include <fastdds/dds/subscriber/SampleInfo.hpp>
+#include <fastdds/dds/publisher/Publisher.hpp>
+#include <fastdds/dds/publisher/DataWriter.hpp>
+#include <fastdds/dds/publisher/DataWriterListener.hpp>
+
+#include "reader.h"
+#include "writer.h"
+
+using namespace eprosima::fastdds::dds;
+
+namespace myframe {
+
+class Node {
+ public:
+  Node();
+  ~Node();
+
+  bool Init(const std::string& name);
+
+  std::shared_ptr<Reader> CreateReader(
+    const std::string& topic,
+    std::function<
+      void(const std::string& topic, const std::string& data)> func);
+
+  std::shared_ptr<Writer> CreateWriter(
+    const std::string& topic);
+
+ private:
+  DomainParticipant* participant_;
+  TypeSupport type_;
+};
+
+}  // namespace myframe

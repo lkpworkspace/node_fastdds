@@ -1,0 +1,86 @@
+/****************************************************************************
+Copyright (c) 2019, 李柯鹏
+All rights reserved.
+
+Author: 李柯鹏 <likepeng0418@163.com>
+****************************************************************************/
+#include "reader.h"
+
+namespace myframe {
+
+Reader::Reader(
+  DomainParticipant* domain,
+  std::function<void(const std::string& topic, const std::string& data)> cb)
+  : participant_(domain)
+  , subscriber_(nullptr)
+  , reader_(nullptr)
+  , topic_(nullptr)
+  , cb_(cb)
+{}
+
+Reader::~Reader() {
+  if (reader_ != nullptr) {
+    subscriber_->delete_datareader(reader_);
+  }
+  if (topic_ != nullptr) {
+    participant_->delete_topic(topic_);
+  }
+  if (subscriber_ != nullptr) {
+    participant_->delete_subscriber(subscriber_);
+  }
+}
+
+bool Reader::Init(const std::string& topic) {
+  topic_ = participant_->create_topic(topic, "TopicMsg", TOPIC_QOS_DEFAULT);
+  if (topic_ == nullptr) {
+      return false;
+  }
+
+  // Create the Subscriber
+  subscriber_ = participant_->create_subscriber(
+    SUBSCRIBER_QOS_DEFAULT, nullptr);
+  if (subscriber_ == nullptr) {
+      return false;
+  }
+
+  // Create the DataReader
+  reader_ = subscriber_->create_datareader(
+    topic_, DATAREADER_QOS_DEFAULT, this);
+  if (reader_ == nullptr) {
+      return false;
+  }
+  name_ = topic;
+  return true;
+}
+
+void Reader::on_subscription_matched(
+    DataReader*,
+    const SubscriptionMatchedStatus& info) {
+  if (info.current_count_change == 1) {
+    std::cout << "Subscriber matched." << std::endl;
+  }
+  else if (info.current_count_change == -1) {
+    std::cout << "Subscriber unmatched." << std::endl;
+  }
+  else {
+      std::cout << info.current_count_change
+        << " is not a valid value for SubscriptionMatchedStatus "
+          "current count change" << std::endl;
+  }
+}
+
+void Reader::on_data_available(DataReader* reader) {
+  TopicMsg msg;
+  SampleInfo info;
+  if (reader->take_next_sample(&msg, &info) == ReturnCode_t::RETCODE_OK) {
+    if (info.valid_data) {
+      std::cout << "Message: " << msg.message()
+        << " RECEIVED." << std::endl;
+      if (cb_) {
+        cb_(name_, msg.message());
+      }
+    }
+  }
+}
+
+}  // namespace myframe

@@ -1,0 +1,3 @@
+struct TopicMsg {
+  string message;
+};
