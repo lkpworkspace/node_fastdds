@@ -6,6 +6,7 @@ add_library(${PROJECT_NAME} SHARED
     ${SRCS}
 )
 target_link_libraries(${PROJECT_NAME}
+    Threads::Threads
     myframe
     fastrtps
     fastcdr

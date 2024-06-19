@@ -33,3 +33,5 @@
 
 build/
 .vscode/
+3rd/pkg/
+3rd/src/

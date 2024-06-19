@@ -18,21 +18,9 @@ set(MYFRAME_INSTALL_LIB_DIR ${CMAKE_INSTALL_PREFIX}/lib)
 
 #### dep 3rd lib
 find_package(Threads REQUIRED)
-find_package(jsoncpp REQUIRED)
-find_package(glog REQUIRED)
 find_package(fastcdr 2 REQUIRED)
 find_package(fastrtps 2.12 REQUIRED)
-
-#### include directory
-include_directories(${CMAKE_INSTALL_PREFIX}/include)
-
-#### deps libs
-link_libraries(
-    Threads::Threads
-    glog::glog
-    jsoncpp_lib
-)
-link_directories(${MYFRAME_INSTALL_LIB_DIR})
+find_package(myframe REQUIRED)
 
 #### sub dir
 add_subdirectory(service)
