@@ -13,6 +13,50 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 std::string g_other_com_name{"actor.other.process"};
 
+/*
+// for sub
+{
+  "type":"library",
+  "lib":"libnode_fastdds.so",
+  "actor":{
+    "node":[
+      {
+        "instance_name":"fastdds",
+        "instance_config":{
+          "node_name":"fastdds"
+        }
+      }
+    ],
+    "node_sub_test":[
+      {
+        "instance_name":"sub_test"
+      }
+    ]
+  }
+}
+
+// for pub
+{
+  "type":"library",
+  "lib":"libnode_fastdds.so",
+  "actor":{
+    "node":[
+      {
+        "instance_name":"fastdds",
+        "instance_config":{
+          "node_name":"fastdds"
+        }
+      }
+    ],
+    "node_pub_test":[
+      {
+        "instance_name":"pub_test"
+      }
+    ]
+  }
+}
+*/
+
 /**
   订阅其他进程组件消息
 */

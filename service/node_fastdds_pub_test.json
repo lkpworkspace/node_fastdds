@@ -1,0 +1,19 @@
+{
+    "type":"library",
+    "lib":"libnode_fastdds.so",
+    "actor":{
+      "node":[
+        {
+          "instance_name":"fastdds",
+          "instance_config":{
+            "node_name":"fastdds"
+          }
+        }
+      ],
+      "node_pub_test":[
+        {
+          "instance_name":"pub_test"
+        }
+      ]
+    }
+}

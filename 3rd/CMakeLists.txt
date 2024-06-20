@@ -68,8 +68,8 @@ ExternalProject_Add(
 
 ExternalProject_Add(
     myframe
-    URL https://github.com/lkpworkspace/myframe/archive/refs/tags/v0.9.2.tar.gz
-    URL_MD5 d4b310cd274cf74063b9234689dce01a
+    URL https://github.com/lkpworkspace/myframe/archive/refs/tags/v0.9.3.tar.gz
+    URL_MD5 adcb616a9c50b600d8fcc10dd01be0da
     DOWNLOAD_NAME "myframe.tar.gz"
     PREFIX ${CMAKE_BINARY_DIR}
     DOWNLOAD_DIR ${DEPS_DOWNLOAD_DIR}

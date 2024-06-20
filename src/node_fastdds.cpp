@@ -93,12 +93,12 @@ int NodeFastDDS::Init(const char* param) {
 }
 
 void NodeFastDDS::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
-  LOG(INFO) << *msg;
-
   // 收到订阅消息
   if (msg->GetType() == "SUBSCRIBE") {
+    LOG(INFO) << "recv sub msg: " << *msg;
     std::lock_guard<std::mutex> lk(sub_mtx_);
     if (sub_list_.find(msg->GetDst()) == sub_list_.end()) {
+      LOG(INFO) << "create reader " << msg->GetDst();
       SubInfo info;
       info.topic = msg->GetDst();
       info.reader = node_.CreateReader(
@@ -120,7 +120,7 @@ void NodeFastDDS::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
           }
         });
       if (info.reader == nullptr) {
-        LOG(WARNING) << *msg << " create reader failed";
+        LOG(WARNING) << " create reader " << msg->GetDst() << " failed";
         return;
       }
       info.sub_com.insert(msg->GetSrc());
@@ -135,6 +135,7 @@ void NodeFastDDS::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
 
   // 收到Pub消息
   if (pub_list_.find(msg->GetDst()) == pub_list_.end()) {
+    LOG(INFO) << "create writer " << msg->GetDst();
     auto writer = node_.CreateWriter(msg->GetDst());
     if (writer == nullptr) {
       LOG(WARNING) << *msg << " create writer failed";
