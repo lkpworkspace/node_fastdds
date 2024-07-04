@@ -6,6 +6,8 @@ Author: 李柯鹏 <likepeng0418@163.com>
 ****************************************************************************/
 #include "node.h"
 
+#include <iostream>
+
 namespace myframe {
 
 Node::Node()
@@ -14,10 +16,12 @@ Node::Node()
 {}
 
 Node::~Node() {
+  std::cout << "Node begin deconstruct\n";
   if (participant_ != nullptr) {
     DomainParticipantFactory::get_instance()->delete_participant(participant_);
     participant_ = nullptr;
   }
+  std::cout << "Node deconstruct\n";
 }
 
 bool Node::Init(const std::string& name) {

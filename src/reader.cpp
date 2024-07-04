@@ -6,6 +6,8 @@ Author: 李柯鹏 <likepeng0418@163.com>
 ****************************************************************************/
 #include "reader.h"
 
+#include <iostream>
+
 namespace myframe {
 
 Reader::Reader(
@@ -19,6 +21,7 @@ Reader::Reader(
 {}
 
 Reader::~Reader() {
+  std::cout << "Reader begin deconstruct\n";
   if (reader_ != nullptr) {
     subscriber_->delete_datareader(reader_);
   }
@@ -28,9 +31,11 @@ Reader::~Reader() {
   if (subscriber_ != nullptr) {
     participant_->delete_subscriber(subscriber_);
   }
+  std::cout << "Reader deconstruct\n";
 }
 
 bool Reader::Init(const std::string& topic) {
+  std::cout << "create reader " << topic << std::endl;
   topic_ = participant_->create_topic(topic, "TopicMsg", TOPIC_QOS_DEFAULT);
   if (topic_ == nullptr) {
       return false;

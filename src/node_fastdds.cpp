@@ -31,7 +31,11 @@ Author: 李柯鹏 <likepeng0418@163.com>
 class NodeFastDDS : public myframe::Actor {
  public:
   NodeFastDDS() = default;
-  virtual ~NodeFastDDS() = default;
+  virtual ~NodeFastDDS() {
+    sub_list_.clear();
+    pub_list_.clear();
+    LOG(INFO) << "NodeFastDDS deconstruct";
+  }
 
   int Init(const char* param) override;
 

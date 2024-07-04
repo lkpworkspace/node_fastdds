@@ -6,6 +6,8 @@ Author: 李柯鹏 <likepeng0418@163.com>
 ****************************************************************************/
 #include "writer.h"
 
+#include <iostream>
+
 namespace myframe {
 
 Writer::Writer(DomainParticipant* domain)
@@ -17,6 +19,7 @@ Writer::Writer(DomainParticipant* domain)
 {}
 
 Writer::~Writer() {
+  std::cout << "Writer begin deconstruct\n";
   if (writer_ != nullptr) {
     publisher_->delete_datawriter(writer_);
   }
@@ -26,9 +29,11 @@ Writer::~Writer() {
   if (topic_ != nullptr) {
     participant_->delete_topic(topic_);
   }
+  std::cout << "Writer deconstruct\n";
 }
 
 bool Writer::Init(const std::string& topic) {
+  std::cout << "create writer " << topic << std::endl;
   // Create the publications Topic
   topic_ = participant_->create_topic(
     topic, "TopicMsg", TOPIC_QOS_DEFAULT);

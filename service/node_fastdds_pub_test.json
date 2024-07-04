@@ -1,6 +1,6 @@
 {
     "type":"library",
-    "lib":"libnode_fastdds.so",
+    "lib":"node_fastdds",
     "actor":{
       "node":[
         {

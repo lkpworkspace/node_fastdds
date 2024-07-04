@@ -77,8 +77,8 @@ ExternalProject_Add(
     UPDATE_COMMAND ""
     PATCH_COMMAND ""
     CMAKE_ARGS
-        -DMYFRAME_USE_CV=OFF
-        -DMYFRAME_INSTALL_DEPS=ON
+        -DMYFRAME_USE_CV=ON
+        -DMYFRAME_INSTALL_DEPS=OFF
         -DMYFRAME_GENERATE_EXAMPLE=OFF
         -DMYFRAME_GENERATE_TEST=OFF
         -DCMAKE_BUILD_TYPE=Release
@@ -135,3 +135,4 @@ ExternalProject_Add(
         -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
 )
+ExternalProject_Add_StepDependencies(Fast-DDS install Fast-CDR)
