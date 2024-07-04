@@ -25,6 +25,7 @@ Node::~Node() {
 }
 
 bool Node::Init(const std::string& name) {
+  std::cout << "create node " << name << std::endl;
   DomainParticipantQos pqos = PARTICIPANT_QOS_DEFAULT;
   pqos.name(name);
   participant_ = DomainParticipantFactory::get_instance()
