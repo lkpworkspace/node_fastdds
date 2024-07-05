@@ -13,6 +13,7 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include <glog/logging.h>
 
+#include "export.h"
 #include "myframe/msg.h"
 #include "myframe/actor.h"
 #include "myframe/app.h"
@@ -151,7 +152,7 @@ void NodeFastDDS::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
 }
 
 #include "node_test.h"
-extern "C" std::shared_ptr<myframe::Actor> actor_create(
+extern "C" MYFRAME_SUBMODULE_EXPORT std::shared_ptr<myframe::Actor> actor_create(
     const std::string& actor_name) {
   if (actor_name == "node") {
     return std::make_shared<NodeFastDDS>();
