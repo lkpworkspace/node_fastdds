@@ -6,7 +6,7 @@ myframe's node module
 # 下载/构建/安装依赖库
 cd 3rd
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=../output
-cmake --build build -j
+cmake --build build -j --config Release
 # 构建安装
 cd ..
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX=./output -DCMAKE_PREFIX_PATH=./output

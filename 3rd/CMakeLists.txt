@@ -6,8 +6,8 @@ project(node_fastdds_deps VERSION 1.0.0)
 
 include(ExternalProject)
 
-set(DEPS_SOURCE_DIR ${CMAKE_SOURCE_DIR}/src)
-set(DEPS_DOWNLOAD_DIR ${CMAKE_SOURCE_DIR}/pkg)
+set(DEPS_SOURCE_DIR ${CMAKE_SOURCE_DIR}/src CACHE PATH "package source dir")
+set(DEPS_DOWNLOAD_DIR ${CMAKE_SOURCE_DIR}/pkg CACHE PATH "package tgz dir")
 
 ExternalProject_Add(
     gflags
@@ -89,6 +89,39 @@ ExternalProject_Add(
 ExternalProject_Add_StepDependencies(myframe install glog jsoncpp)
 
 ExternalProject_Add(
+    asio
+    URL https://nchc.dl.sourceforge.net/project/asio/asio/1.30.2%20%28Stable%29/asio-1.30.2.tar.gz
+    URL_MD5 c1643d3eddd45b210b760acc7ec25d59
+    DOWNLOAD_NAME "asio.tar.gz"
+    PREFIX ${CMAKE_BINARY_DIR}
+    DOWNLOAD_DIR ${DEPS_DOWNLOAD_DIR}
+    SOURCE_DIR "${DEPS_SOURCE_DIR}/asio"
+    CONFIGURE_COMMAND ""
+    BUILD_COMMAND ""
+    INSTALL_COMMAND ${CMAKE_COMMAND} -E
+        copy_directory
+        "${DEPS_SOURCE_DIR}/asio/include"
+        "${CMAKE_INSTALL_PREFIX}/include"
+)
+
+ExternalProject_Add(
+    tinyxml2
+    URL https://github.com/leethomason/tinyxml2/archive/refs/tags/10.0.0.tar.gz
+    URL_MD5 04de2fa311b2fa3b6875886122dc2333
+    DOWNLOAD_NAME "tinyxml2.tar.gz"
+    PREFIX ${CMAKE_BINARY_DIR}
+    DOWNLOAD_DIR ${DEPS_DOWNLOAD_DIR}
+    SOURCE_DIR "${DEPS_SOURCE_DIR}/tinyxml2"
+    UPDATE_COMMAND ""
+    PATCH_COMMAND ""
+    CMAKE_ARGS
+        -DBUILD_SHARED_LIBS=ON
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+        -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
+)
+
+ExternalProject_Add(
     foonathan_memory_vendor
     URL https://github.com/eProsima/foonathan_memory_vendor/archive/refs/tags/v1.3.1.tar.gz
     URL_MD5 524a22328a83de41446ef7642d166527
@@ -134,5 +167,12 @@ ExternalProject_Add(
         -DBUILD_SHARED_LIBS=ON
         -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+        -DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}
+        -DNO_TLS=ON
+        -DSECURITY=OFF
+        -DCOMPILE_EXAMPLES=ON
+        -DINSTALL_EXAMPLES=ON
+        -DINSTALL_TOOLS=ON
+        -DAsio_INCLUDE_DIR=${CMAKE_INSTALL_PREFIX}/include
 )
-ExternalProject_Add_StepDependencies(Fast-DDS install Fast-CDR foonathan_memory_vendor)
+ExternalProject_Add_StepDependencies(Fast-DDS install Fast-CDR foonathan_memory_vendor asio tinyxml2)
