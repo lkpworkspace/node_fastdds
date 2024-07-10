@@ -8,6 +8,8 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include <iostream>
 
+#include "fastdds_common.h"
+
 namespace myframe {
 
 Reader::Reader(
@@ -36,16 +38,17 @@ Reader::~Reader() {
 
 bool Reader::Init(const std::string& topic) {
   std::cout << "create reader " << topic << std::endl;
-  topic_ = participant_->create_topic(topic, "TopicMsg", TOPIC_QOS_DEFAULT);
-  if (topic_ == nullptr) {
-      return false;
-  }
 
   // Create the Subscriber
   subscriber_ = participant_->create_subscriber(
     SUBSCRIBER_QOS_DEFAULT, nullptr);
   if (subscriber_ == nullptr) {
-      return false;
+    return false;
+  }
+
+  // Create the Topic
+  if (!EnsureCreateTopic(participant_, topic, &topic_)) {
+    return false;
   }
 
   // Create the DataReader

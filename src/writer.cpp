@@ -8,6 +8,8 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include <iostream>
 
+#include "fastdds_common.h"
+
 namespace myframe {
 
 Writer::Writer(DomainParticipant* domain)
@@ -34,17 +36,16 @@ Writer::~Writer() {
 
 bool Writer::Init(const std::string& topic) {
   std::cout << "create writer " << topic << std::endl;
-  // Create the publications Topic
-  topic_ = participant_->create_topic(
-    topic, "TopicMsg", TOPIC_QOS_DEFAULT);
-  if (topic_ == nullptr) {
-    return false;
-  }
 
   // Create the Publisher
   publisher_ = participant_->create_publisher(
     PUBLISHER_QOS_DEFAULT, nullptr);
   if (publisher_ == nullptr) {
+    return false;
+  }
+
+  // Create the Topic
+  if (!EnsureCreateTopic(participant_, topic, &topic_)) {
     return false;
   }
 

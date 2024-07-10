@@ -36,3 +36,4 @@ build/
 3rd/pkg/
 3rd/src/
 output/
+export.h
