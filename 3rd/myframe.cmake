@@ -5,18 +5,20 @@ include(jsoncpp)
 include_guard(GLOBAL)
 
 set(myframe_VERSIONS
+    "0.9.7" # bcc112cfedd678d76b8a33255d59bda1
     "0.9.6" # 2b4e0df7347b7b69a285725e21d39263
     "0.9.5" # 40573af4f923c67ad487c81441d8bdb2
     "0.9.4" # 98590205544be51708bf324c60ee6ae9
     "0.9.3" # adcb616a9c50b600d8fcc10dd01be0da
 )
 set(myframe_MD5_LIST
+    "bcc112cfedd678d76b8a33255d59bda1"
     "2b4e0df7347b7b69a285725e21d39263"
     "40573af4f923c67ad487c81441d8bdb2"
     "98590205544be51708bf324c60ee6ae9"
     "adcb616a9c50b600d8fcc10dd01be0da"
 )
-set(myframe_VERSION "0.9.6" CACHE STRING "Select a version from the supported list")
+set(myframe_VERSION "0.9.7" CACHE STRING "Select a version from the supported list")
 set_property(CACHE myframe_VERSION PROPERTY STRINGS ${myframe_VERSIONS})
 list(FIND myframe_VERSIONS ${myframe_VERSION} myframe_VERSION_INDEX)
 list(GET myframe_MD5_LIST ${myframe_VERSION_INDEX} myframe_MD5)
