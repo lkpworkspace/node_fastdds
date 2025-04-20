@@ -13,50 +13,6 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 std::string g_other_com_name{"actor.other.process"};
 
-/*
-// for sub
-{
-  "type":"library",
-  "lib":"libnode_fastdds.so",
-  "actor":{
-    "node":[
-      {
-        "instance_name":"fastdds",
-        "instance_config":{
-          "node_name":"fastdds"
-        }
-      }
-    ],
-    "node_sub_test":[
-      {
-        "instance_name":"sub_test"
-      }
-    ]
-  }
-}
-
-// for pub
-{
-  "type":"library",
-  "lib":"libnode_fastdds.so",
-  "actor":{
-    "node":[
-      {
-        "instance_name":"fastdds",
-        "instance_config":{
-          "node_name":"fastdds"
-        }
-      }
-    ],
-    "node_pub_test":[
-      {
-        "instance_name":"pub_test"
-      }
-    ]
-  }
-}
-*/
-
 /**
   订阅其他进程组件消息
 */
@@ -69,12 +25,12 @@ class NodeSubTest : public myframe::Actor {
 
 int NodeSubTest::Init(const char* param) {
   (void)param;
-  Subscribe(g_other_com_name);
+  Subscribe(g_other_com_name, "TEXT", myframe::Msg::TransMode::kDDS);
   return 0;
 }
 
 void NodeSubTest::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
-  LOG(INFO) << *msg;
+  std::cout << "NodeSubTest recv msg: " << *msg << "\n";
 }
 
 
@@ -100,6 +56,8 @@ void NodePubTest::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
   send_msg->SetDst(g_other_com_name);
   send_msg->SetSrc(GetActorName());
   send_msg->SetData("hello,world");
-  mailbox->Send(send_msg);
+  send_msg->SetTransMode(myframe::Msg::TransMode::kDDS);
+  std::cout << "NodePubTest pub msg: " << *send_msg << std::endl;
+  mailbox->Send(std::move(send_msg));
   Timeout("1000ms", 100);
 }

@@ -1,0 +1,25 @@
+{
+  "type":"library",
+  "lib":"node_fastdds",
+  "actor":{
+    "node":[
+      {
+        "instance_name":"fastdds",
+        "instance_config":{
+          "node_name":"myframe_fastdds",
+          "enable_debug_log":true
+        }
+      }
+    ],
+    "node_sub_test":[
+      {
+        "instance_name":"1"
+      }
+    ],
+    "node_pub_test":[
+      {
+        "instance_name":"1"
+      }
+    ]
+  }
+}

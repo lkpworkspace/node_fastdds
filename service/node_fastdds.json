@@ -6,7 +6,8 @@
       {
         "instance_name":"fastdds",
         "instance_config":{
-          "node_name":"fastdds"
+          "node_name":"myframe_fastdds",
+          "enable_debug_log":false
         }
       }
     ]

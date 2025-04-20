@@ -33,7 +33,7 @@ bool Node::Init(const std::string& name) {
   DomainParticipantQos pqos = PARTICIPANT_QOS_DEFAULT;
   pqos.name(name);
 
-  // /// config wire protocol
+  // // config wire protocol
   // WireProtocolConfigQos wire_protocol;
 
   // wire_protocol.port.domainIDGain = 200;
@@ -60,15 +60,13 @@ bool Node::Init(const std::string& name) {
   // wire_protocol.builtin.metatrafficMulticastLocatorList.push_back(locator);
   // pqos.wire_protocol(wire_protocol);
 
-  /// config transport
+  // config transport
   // pqos.transport().use_builtin_transports = false;
-
-  // // UDPv4 transport
   // auto udp_transport = std::make_shared<UDPv4TransportDescriptor>();
   // pqos.transport().user_transports.push_back(udp_transport);
   // std::cout << "using UDPv4 transport" << std::endl;
 
-  /// create participant
+  // create participant
   participant_ = DomainParticipantFactory::get_instance()
     ->create_participant(0, pqos);
   if (participant_ == nullptr) {

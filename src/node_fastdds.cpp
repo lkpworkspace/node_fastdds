@@ -45,9 +45,7 @@ class NodeFastDDS : public myframe::Actor {
  private:
   bool LoadConfig();
 
-  std::string node_name_;
-
-  myframe::Node node_;
+  bool enable_debug_log_{false};
 
   // sub list
   // key: topic
@@ -64,6 +62,9 @@ class NodeFastDDS : public myframe::Actor {
   // key: topic
   // value: pub obj
   std::unordered_map<std::string, std::shared_ptr<myframe::Writer>> pub_list_;
+
+  std::string node_name_;
+  myframe::Node node_;
 };
 
 bool NodeFastDDS::LoadConfig() {
@@ -83,6 +84,10 @@ bool NodeFastDDS::LoadConfig() {
     return false;
   }
   node_name_ = (*config)["node_name"].asString();
+  if (config->isMember("enable_debug_log")
+      && (*config)["enable_debug_log"].isBool()) {
+    enable_debug_log_ = (*config)["enable_debug_log"].asBool();
+  }
   return true;
 }
 
@@ -98,6 +103,7 @@ int NodeFastDDS::Init(const char* param) {
 }
 
 void NodeFastDDS::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
+  LOG_IF(INFO, enable_debug_log_) << "node recv msg: " << *msg;
   // 收到订阅消息
   if (msg->GetType() == "SUBSCRIBE") {
     LOG(INFO) << "recv sub msg: " << *msg;
