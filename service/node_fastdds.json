@@ -7,6 +7,7 @@
         "instance_name":"fastdds",
         "instance_config":{
           "node_name":"myframe_fastdds",
+          "node_ip":"127.0.0.1",
           "enable_debug_log":false
         }
       }

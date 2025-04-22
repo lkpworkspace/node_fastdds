@@ -28,47 +28,78 @@ Node::~Node() {
   std::cout << "Node deconstruct\n";
 }
 
-bool Node::Init(const std::string& name) {
-  std::cout << "create node " << name << std::endl;
+bool Node::Init(
+  const std::string& name,
+  const std::string& ip) {
+  std::cout << "create node " << name
+    << ", ip " << ip << std::endl;
   DomainParticipantQos pqos = PARTICIPANT_QOS_DEFAULT;
   pqos.name(name);
+  std::string ip_env(ip);
+  int domain_id = 0;
 
-  // // config wire protocol
-  // WireProtocolConfigQos wire_protocol;
+  // config wire protocol
+  WireProtocolConfigQos wire_protocol;
+  wire_protocol.port.domainIDGain = 200;
+  wire_protocol.port.portBase = 10000;
+  wire_protocol.builtin.discovery_config.discoveryProtocol =
+      eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE;
+  wire_protocol.builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol =
+      true;
+  wire_protocol.builtin.discovery_config.m_simpleEDP
+      .use_PublicationReaderANDSubscriptionWriter = true;
+  wire_protocol.builtin.discovery_config.m_simpleEDP
+      .use_PublicationWriterANDSubscriptionReader = true;
+  wire_protocol.builtin.discovery_config.leaseDuration.seconds = 12;
+  wire_protocol.builtin.discovery_config.leaseDuration_announcementperiod
+      .seconds = 3;
 
-  // wire_protocol.port.domainIDGain = 200;
-  // wire_protocol.port.portBase = 10000;
-  // wire_protocol.builtin.discovery_config.discoveryProtocol =
-  //     eprosima::fastrtps::rtps::DiscoveryProtocol_t::SIMPLE;
-  // wire_protocol.builtin.discovery_config.use_SIMPLE_EndpointDiscoveryProtocol =
-  //     true;
-  // wire_protocol.builtin.discovery_config.m_simpleEDP
-  //     .use_PublicationReaderANDSubscriptionWriter = true;
-  // wire_protocol.builtin.discovery_config.m_simpleEDP
-  //     .use_PublicationWriterANDSubscriptionReader = true;
-  // wire_protocol.builtin.discovery_config.leaseDuration.seconds = 12;
-  // wire_protocol.builtin.discovery_config.leaseDuration_announcementperiod
-  //     .seconds = 3;
-
-  // eprosima::fastrtps::rtps::Locator_t locator;
-  // locator.port = 0;
-  // IPLocator::setIPv4(locator, "127.0.0.1");
-  // locator.kind = LOCATOR_KIND_UDPv4;
-  // wire_protocol.default_unicast_locator_list.push_back(locator);
-  // wire_protocol.builtin.metatrafficUnicastLocatorList.push_back(locator);
-  // IPLocator::setIPv4(locator, 239, 255, 0, 1);
-  // wire_protocol.builtin.metatrafficMulticastLocatorList.push_back(locator);
-  // pqos.wire_protocol(wire_protocol);
+  eprosima::fastrtps::rtps::Locator_t locator;
+  locator.port = 0;
+  IPLocator::setIPv4(locator, ip_env);
+  locator.kind = LOCATOR_KIND_UDPv4;
+  wire_protocol.default_unicast_locator_list.push_back(locator);
+  wire_protocol.builtin.metatrafficUnicastLocatorList.push_back(locator);
+  IPLocator::setIPv4(locator, 239, 255, 0, 1);
+  wire_protocol.builtin.metatrafficMulticastLocatorList.push_back(locator);
+  pqos.wire_protocol(wire_protocol);
 
   // config transport
-  // pqos.transport().use_builtin_transports = false;
-  // auto udp_transport = std::make_shared<UDPv4TransportDescriptor>();
-  // pqos.transport().user_transports.push_back(udp_transport);
-  // std::cout << "using UDPv4 transport" << std::endl;
+  pqos.transport().use_builtin_transports = false;
+  auto udp_transport = std::make_shared<UDPv4TransportDescriptor>();
+  udp_transport->sendBufferSize = 1024 * 1025 * 10;
+  udp_transport->receiveBufferSize = 1024 * 1025 * 10;
+  udp_transport->interfaceWhiteList.push_back(ip_env);
+  pqos.transport().user_transports.push_back(udp_transport);
+  std::cout << "Add UDPv4 transport" << std::endl;
+
+  /*
+  Well-known port expression
+  Metatraffic multicast
+    PB + DG * domainId + offsetd0
+  Metatraffic unicast
+    PB + DG * domainId + offsetd1 + PG * participantId
+  User multicast
+    PB + DG * domainId + offsetd2
+  User unicast
+    PB + DG * domainId + offsetd3 + PG * participantId
+  Discovery Server (Easy Mode)
+    PB + DG * domainId + offsetd4
+  */
+  std::cout << "participant config "
+    << "domain id " << domain_id
+    << ", PB " << wire_protocol.port.portBase
+    << ", DG " << wire_protocol.port.domainIDGain
+    << ", PG " << wire_protocol.port.participantIDGain
+    << ", offset0 " << wire_protocol.port.offsetd0
+    << ", offset1 " << wire_protocol.port.offsetd1
+    << ", offset2 " << wire_protocol.port.offsetd2
+    << ", offset3 " << wire_protocol.port.offsetd3
+    << std::endl;
 
   // create participant
   participant_ = DomainParticipantFactory::get_instance()
-    ->create_participant(0, pqos);
+    ->create_participant(domain_id, pqos);
   if (participant_ == nullptr) {
     return false;
   }

@@ -64,6 +64,7 @@ class NodeFastDDS : public myframe::Actor {
   std::unordered_map<std::string, std::shared_ptr<myframe::Writer>> pub_list_;
 
   std::string node_name_;
+  std::string node_ip_{"127.0.0.1"};
   myframe::Node node_;
 };
 
@@ -84,6 +85,10 @@ bool NodeFastDDS::LoadConfig() {
     return false;
   }
   node_name_ = (*config)["node_name"].asString();
+  if (config->isMember("node_ip")
+      && (*config)["node_ip"].isString()) {
+    node_ip_ = (*config)["node_ip"].asString();
+  }
   if (config->isMember("enable_debug_log")
       && (*config)["enable_debug_log"].isBool()) {
     enable_debug_log_ = (*config)["enable_debug_log"].asBool();
@@ -96,7 +101,7 @@ int NodeFastDDS::Init(const char* param) {
   if (!LoadConfig()) {
     return -1;
   }
-  if (!node_.Init(node_name_)) {
+  if (!node_.Init(node_name_, node_ip_)) {
     return -1;
   }
   return 0;

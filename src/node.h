@@ -33,7 +33,9 @@ class Node {
   Node();
   ~Node();
 
-  bool Init(const std::string& name);
+  bool Init(
+    const std::string& name,
+    const std::string& ip = "127.0.01");
 
   std::shared_ptr<Reader> CreateReader(
     const std::string& topic,
