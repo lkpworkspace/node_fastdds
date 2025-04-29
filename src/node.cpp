@@ -8,9 +8,11 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include <iostream>
 #include <fastdds/rtps/transport/UDPv4TransportDescriptor.h>
+#include <fastdds/rtps/transport/shared_mem/SharedMemTransportDescriptor.h>
 
 namespace myframe {
 using eprosima::fastdds::rtps::UDPv4TransportDescriptor;
+using eprosima::fastdds::rtps::SharedMemTransportDescriptor;
 using eprosima::fastdds::dds::WireProtocolConfigQos;
 using eprosima::fastrtps::rtps::IPLocator;
 
@@ -59,7 +61,7 @@ bool Node::Init(
   IPLocator::setIPv4(locator, ip_env);
   locator.kind = LOCATOR_KIND_UDPv4;
   wire_protocol.default_unicast_locator_list.push_back(locator);
-  wire_protocol.builtin.metatrafficUnicastLocatorList.push_back(locator);
+  // wire_protocol.builtin.metatrafficUnicastLocatorList.push_back(locator);
   IPLocator::setIPv4(locator, 239, 255, 0, 1);
   wire_protocol.builtin.metatrafficMulticastLocatorList.push_back(locator);
   pqos.wire_protocol(wire_protocol);
@@ -72,6 +74,11 @@ bool Node::Init(
   udp_transport->interfaceWhiteList.push_back(ip_env);
   pqos.transport().user_transports.push_back(udp_transport);
   std::cout << "Add UDPv4 transport" << std::endl;
+
+  auto shm_transport = std::make_shared<SharedMemTransportDescriptor>();
+  shm_transport->segment_size(2 * 1024 * 1024);
+  pqos.transport().user_transports.push_back(shm_transport);
+  std::cout << "Add SharedMem transport" << std::endl;
 
   /*
   Well-known port expression
