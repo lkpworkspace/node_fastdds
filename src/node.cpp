@@ -24,7 +24,8 @@ Node::Node()
 Node::~Node() {
   std::cout << "Node begin deconstruct\n";
   if (participant_ != nullptr) {
-    DomainParticipantFactory::get_instance()->delete_participant(participant_);
+    eprosima::fastdds::dds::DomainParticipantFactory::get_instance()
+      ->delete_participant(participant_);
     participant_ = nullptr;
   }
   std::cout << "Node deconstruct\n";
@@ -33,7 +34,8 @@ Node::~Node() {
 bool Node::Init(const NodeConfig &config) {
   std::cout << "create node " << config.name
     << ", ip " << config.ip << std::endl;
-  DomainParticipantQos pqos = PARTICIPANT_QOS_DEFAULT;
+  eprosima::fastdds::dds::DomainParticipantQos pqos =
+    eprosima::fastdds::dds::PARTICIPANT_QOS_DEFAULT;
   pqos.name(config.name);
   std::string ip_env(config.ip);
   int domain_id = 0;
@@ -105,8 +107,13 @@ bool Node::Init(const NodeConfig &config) {
     << std::endl;
 
   // create participant
-  participant_ = DomainParticipantFactory::get_instance()
-    ->create_participant(domain_id, pqos);
+  eprosima::fastdds::dds::StatusMask p_mask =
+    eprosima::fastdds::dds::StatusMask::all();
+  // ??
+  p_mask.set(9, false);
+  participant_ =
+    eprosima::fastdds::dds::DomainParticipantFactory::get_instance()
+      ->create_participant(domain_id, pqos, &listener_, p_mask);
   if (participant_ == nullptr) {
     return false;
   }
@@ -135,6 +142,11 @@ std::shared_ptr<Writer> Node::CreateWriter(
     return nullptr;
   }
   return writer;
+}
+
+void Node::SetWriterDiscoveryCallback(
+  std::function<void(const WriterDiscoveryInfo&)> func) {
+  listener_.SetWriterDiscoveryCallback(func);
 }
 
 }  // namespace myframe

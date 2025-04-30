@@ -23,8 +23,7 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include "reader.h"
 #include "writer.h"
-
-using namespace eprosima::fastdds::dds;
+#include "node_listener.h"
 
 namespace myframe {
 
@@ -54,9 +53,13 @@ class Node {
   std::shared_ptr<Writer> CreateWriter(
     const std::string& topic);
 
+  void SetWriterDiscoveryCallback(
+    std::function<void(const WriterDiscoveryInfo&)> func);
+
  private:
-  DomainParticipant* participant_;
-  TypeSupport type_;
+  eprosima::fastdds::dds::DomainParticipant* participant_;
+  eprosima::fastdds::dds::TypeSupport type_;
+  NodeListener listener_;
 };
 
 }  // namespace myframe

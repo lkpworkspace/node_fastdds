@@ -13,7 +13,7 @@ Author: 李柯鹏 <likepeng0418@163.com>
 namespace myframe {
 
 Reader::Reader(
-  DomainParticipant* domain,
+  eprosima::fastdds::dds::DomainParticipant* domain,
   std::function<void(const std::string& topic, const std::string& data)> cb)
   : participant_(domain)
   , subscriber_(nullptr)
@@ -52,8 +52,9 @@ bool Reader::Init(const std::string& topic) {
   }
 
   // Create the DataReader
+  eprosima::fastdds::dds::StatusMask dr_mask = StatusMask::all();
   reader_ = subscriber_->create_datareader(
-    topic_, DATAREADER_QOS_DEFAULT, this);
+    topic_, DATAREADER_QOS_DEFAULT, this, dr_mask);
   if (reader_ == nullptr) {
       return false;
   }
@@ -62,8 +63,8 @@ bool Reader::Init(const std::string& topic) {
 }
 
 void Reader::on_subscription_matched(
-    DataReader*,
-    const SubscriptionMatchedStatus& info) {
+    eprosima::fastdds::dds::DataReader*,
+    const eprosima::fastdds::dds::SubscriptionMatchedStatus& info) {
   if (info.current_count_change == 1) {
     std::cout << "Subscriber matched." << std::endl;
   }
@@ -77,7 +78,7 @@ void Reader::on_subscription_matched(
   }
 }
 
-void Reader::on_data_available(DataReader* reader) {
+void Reader::on_data_available(eprosima::fastdds::dds::DataReader* reader) {
   TopicMsg msg;
   SampleInfo info;
   if (reader->take_next_sample(&msg, &info) == ReturnCode_t::RETCODE_OK) {

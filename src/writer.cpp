@@ -12,7 +12,7 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 namespace myframe {
 
-Writer::Writer(DomainParticipant* domain)
+Writer::Writer(eprosima::fastdds::dds::DomainParticipant* domain)
   : participant_(domain)
   , publisher_(nullptr)
   , topic_(nullptr)
@@ -50,8 +50,9 @@ bool Writer::Init(const std::string& topic) {
   }
 
   // Create the DataWriter
+  eprosima::fastdds::dds::StatusMask dw_mask = StatusMask::all();
   writer_ = publisher_->create_datawriter(
-    topic_, DATAWRITER_QOS_DEFAULT, this);
+    topic_, DATAWRITER_QOS_DEFAULT, this, dw_mask);
   if (writer_ == nullptr) {
     return false;
   }
@@ -69,8 +70,8 @@ bool Writer::Write(const std::string& data) {
 }
 
 void Writer::on_publication_matched(
-  DataWriter*,
-  const PublicationMatchedStatus& info) {
+  eprosima::fastdds::dds::DataWriter*,
+  const eprosima::fastdds::dds::PublicationMatchedStatus& info) {
   if (info.current_count_change == 1) {
     matched_.store(info.total_count);
     std::cout << "Publisher matched." << std::endl;

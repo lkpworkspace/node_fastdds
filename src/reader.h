@@ -18,31 +18,29 @@ Author: 李柯鹏 <likepeng0418@163.com>
 #include <fastdds/dds/subscriber/qos/DataReaderQos.hpp>
 #include <fastdds/dds/subscriber/SampleInfo.hpp>
 
-using namespace eprosima::fastdds::dds;
-
 namespace myframe {
 
-class Reader : public DataReaderListener {
+class Reader : public eprosima::fastdds::dds::DataReaderListener {
  public:
   Reader(
-    DomainParticipant* domain,
+    eprosima::fastdds::dds::DomainParticipant* domain,
     std::function<void(const std::string& topic, const std::string& data)> cb);
   virtual ~Reader();
 
   bool Init(const std::string& topic);
 
   void on_subscription_matched(
-      DataReader*,
-      const SubscriptionMatchedStatus& info) override;
+      eprosima::fastdds::dds::DataReader*,
+      const eprosima::fastdds::dds::SubscriptionMatchedStatus& info) override;
 
-  void on_data_available(DataReader* reader) override;
+  void on_data_available(eprosima::fastdds::dds::DataReader* reader) override;
 
  private:
-  DomainParticipant* participant_;
+  eprosima::fastdds::dds::DomainParticipant* participant_;
 
-  Subscriber* subscriber_;
-  DataReader* reader_;
-  Topic* topic_;
+  eprosima::fastdds::dds::Subscriber* subscriber_;
+  eprosima::fastdds::dds::DataReader* reader_;
+  eprosima::fastdds::dds::Topic* topic_;
 
   std::string name_;
   std::function<void(const std::string& topic, const std::string& data)> cb_;
