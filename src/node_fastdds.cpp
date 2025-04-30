@@ -63,8 +63,7 @@ class NodeFastDDS : public myframe::Actor {
   // value: pub obj
   std::unordered_map<std::string, std::shared_ptr<myframe::Writer>> pub_list_;
 
-  std::string node_name_;
-  std::string node_ip_{"127.0.0.1"};
+  myframe::NodeConfig node_cfg_;
   myframe::Node node_;
 };
 
@@ -84,10 +83,14 @@ bool NodeFastDDS::LoadConfig() {
     LOG(ERROR) << "config has no node_name param";
     return false;
   }
-  node_name_ = (*config)["node_name"].asString();
+  node_cfg_.name = (*config)["node_name"].asString();
   if (config->isMember("node_ip")
       && (*config)["node_ip"].isString()) {
-    node_ip_ = (*config)["node_ip"].asString();
+    node_cfg_.ip = (*config)["node_ip"].asString();
+  }
+  if (config->isMember("use_shared_memory")
+      && (*config)["use_shared_memory"].isBool()) {
+    node_cfg_.use_shared_memory = (*config)["use_shared_memory"].asBool();
   }
   if (config->isMember("enable_debug_log")
       && (*config)["enable_debug_log"].isBool()) {
@@ -101,7 +104,7 @@ int NodeFastDDS::Init(const char* param) {
   if (!LoadConfig()) {
     return -1;
   }
-  if (!node_.Init(node_name_, node_ip_)) {
+  if (!node_.Init(node_cfg_)) {
     return -1;
   }
   return 0;

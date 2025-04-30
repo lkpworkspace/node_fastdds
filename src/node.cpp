@@ -30,14 +30,12 @@ Node::~Node() {
   std::cout << "Node deconstruct\n";
 }
 
-bool Node::Init(
-  const std::string& name,
-  const std::string& ip) {
-  std::cout << "create node " << name
-    << ", ip " << ip << std::endl;
+bool Node::Init(const NodeConfig &config) {
+  std::cout << "create node " << config.name
+    << ", ip " << config.ip << std::endl;
   DomainParticipantQos pqos = PARTICIPANT_QOS_DEFAULT;
-  pqos.name(name);
-  std::string ip_env(ip);
+  pqos.name(config.name);
+  std::string ip_env(config.ip);
   int domain_id = 0;
 
   // config wire protocol
@@ -75,10 +73,12 @@ bool Node::Init(
   pqos.transport().user_transports.push_back(udp_transport);
   std::cout << "Add UDPv4 transport" << std::endl;
 
-  auto shm_transport = std::make_shared<SharedMemTransportDescriptor>();
-  shm_transport->segment_size(2 * 1024 * 1024);
-  pqos.transport().user_transports.push_back(shm_transport);
-  std::cout << "Add SharedMem transport" << std::endl;
+  if (config.use_shared_memory) {
+    auto shm_transport = std::make_shared<SharedMemTransportDescriptor>();
+    shm_transport->segment_size(2 * 1024 * 1024);
+    pqos.transport().user_transports.push_back(shm_transport);
+    std::cout << "Add SharedMem transport" << std::endl;
+  }
 
   /*
   Well-known port expression

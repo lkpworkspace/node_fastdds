@@ -28,14 +28,23 @@ using namespace eprosima::fastdds::dds;
 
 namespace myframe {
 
+struct NodeConfig {
+  NodeConfig()
+    : ip("127.0.0.1")
+    , use_shared_memory(false)
+  {}
+
+  std::string name;
+  std::string ip;
+  bool use_shared_memory;
+};
+
 class Node {
  public:
   Node();
   ~Node();
 
-  bool Init(
-    const std::string& name,
-    const std::string& ip = "127.0.01");
+  bool Init(const NodeConfig& config);
 
   std::shared_ptr<Reader> CreateReader(
     const std::string& topic,
