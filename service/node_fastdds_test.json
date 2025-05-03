@@ -13,12 +13,12 @@
         }
       }
     ],
-    "node_sub_test":[
+    "NodeSubTest":[
       {
         "instance_name":"1"
       }
     ],
-    "node_pub_test":[
+    "NodePubTest":[
       {
         "instance_name":"1"
       }

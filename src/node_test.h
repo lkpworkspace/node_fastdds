@@ -11,7 +11,7 @@ Author: 李柯鹏 <likepeng0418@163.com>
 #include "myframe/msg.h"
 #include "myframe/actor.h"
 
-std::string g_other_com_name{"actor.other.process"};
+std::string g_topic_name{"actor.NodeSubTest.1"};
 
 /**
   订阅其他进程组件消息
@@ -25,7 +25,6 @@ class NodeSubTest : public myframe::Actor {
 
 int NodeSubTest::Init(const char* param) {
   (void)param;
-  Subscribe(g_other_com_name, "TEXT", myframe::Msg::TransMode::kDDS);
   return 0;
 }
 
@@ -53,7 +52,7 @@ int NodePubTest::Init(const char* param) {
 void NodePubTest::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
   auto mailbox = GetMailbox();
   auto send_msg = std::make_shared<myframe::Msg>();
-  send_msg->SetDst(g_other_com_name);
+  send_msg->SetDst(g_topic_name);
   send_msg->SetSrc(GetActorName());
   send_msg->SetData("hello,world");
   send_msg->SetTransMode(myframe::Msg::TransMode::kDDS);

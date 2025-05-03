@@ -49,6 +49,9 @@ class NodeFastDDS : public myframe::Actor {
  private:
   bool LoadConfig();
   void OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info);
+  void CreateReader(
+    const std::string& topic,
+    const std::string& sub_com);
 
   bool enable_debug_log_{false};
 
@@ -65,8 +68,12 @@ class NodeFastDDS : public myframe::Actor {
 
   // pub list
   // key: topic
-  // value: pub obj
-  std::unordered_map<std::string, std::shared_ptr<myframe::Writer>> pub_list_;
+  // value: pub info
+  struct PubInfo {
+    std::string topic;
+    std::shared_ptr<myframe::Writer> writer;
+  };
+  std::unordered_map<std::string, PubInfo> pub_list_;
 
   myframe::NodeConfig node_cfg_;
   myframe::Node node_;

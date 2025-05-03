@@ -10,6 +10,8 @@ Author: 李柯鹏 <likepeng0418@163.com>
 #include <fastdds/rtps/transport/UDPv4TransportDescriptor.h>
 #include <fastdds/rtps/transport/shared_mem/SharedMemTransportDescriptor.h>
 
+#include "myframe/log.h"
+
 namespace myframe {
 using eprosima::fastdds::rtps::UDPv4TransportDescriptor;
 using eprosima::fastdds::rtps::SharedMemTransportDescriptor;
@@ -22,18 +24,18 @@ Node::Node()
 {}
 
 Node::~Node() {
-  std::cout << "Node begin deconstruct\n";
+  LOG(INFO) << "Node deconstruct...";
   if (participant_ != nullptr) {
     eprosima::fastdds::dds::DomainParticipantFactory::get_instance()
       ->delete_participant(participant_);
     participant_ = nullptr;
   }
-  std::cout << "Node deconstruct\n";
+  LOG(INFO) << "Node deconstruct";
 }
 
 bool Node::Init(const NodeConfig &config) {
-  std::cout << "create node " << config.name
-    << ", ip " << config.ip << std::endl;
+  LOG(INFO) << "create node " << config.name
+    << ", ip " << config.ip;
   eprosima::fastdds::dds::DomainParticipantQos pqos =
     eprosima::fastdds::dds::PARTICIPANT_QOS_DEFAULT;
   pqos.name(config.name);
@@ -73,13 +75,13 @@ bool Node::Init(const NodeConfig &config) {
   udp_transport->receiveBufferSize = 1024 * 1025 * 10;
   udp_transport->interfaceWhiteList.push_back(ip_env);
   pqos.transport().user_transports.push_back(udp_transport);
-  std::cout << "Add UDPv4 transport" << std::endl;
+  LOG(INFO) << "Add UDPv4 transport";
 
   if (config.use_shared_memory) {
     auto shm_transport = std::make_shared<SharedMemTransportDescriptor>();
     shm_transport->segment_size(2 * 1024 * 1024);
     pqos.transport().user_transports.push_back(shm_transport);
-    std::cout << "Add SharedMem transport" << std::endl;
+    LOG(INFO) << "Add SharedMem transport";
   }
 
   /*
@@ -95,7 +97,7 @@ bool Node::Init(const NodeConfig &config) {
   Discovery Server (Easy Mode)
     PB + DG * domainId + offsetd4
   */
-  std::cout << "participant config "
+  LOG(INFO) << "participant config "
     << "domain id " << domain_id
     << ", PB " << wire_protocol.port.portBase
     << ", DG " << wire_protocol.port.domainIDGain
@@ -103,8 +105,7 @@ bool Node::Init(const NodeConfig &config) {
     << ", offset0 " << wire_protocol.port.offsetd0
     << ", offset1 " << wire_protocol.port.offsetd1
     << ", offset2 " << wire_protocol.port.offsetd2
-    << ", offset3 " << wire_protocol.port.offsetd3
-    << std::endl;
+    << ", offset3 " << wire_protocol.port.offsetd3;
 
   // create participant
   eprosima::fastdds::dds::StatusMask p_mask =

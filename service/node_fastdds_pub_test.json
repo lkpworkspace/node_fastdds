@@ -13,7 +13,7 @@
           }
         }
       ],
-      "node_pub_test":[
+      "NodePubTest":[
         {
           "instance_name":"1"
         }
