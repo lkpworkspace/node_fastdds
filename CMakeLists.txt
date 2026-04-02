@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(node_fastdds VERSION 1.0.1)
+project(node_fastdds VERSION 1.1.0)
 
 #### compile option
 set(CMAKE_C_VISIBILITY_PRESET hidden)
@@ -23,8 +23,9 @@ set(MYFRAME_INSTALL_SERVICE_DIR ${CMAKE_INSTALL_PREFIX}/service)
 find_package(Threads REQUIRED)
 find_package(fastcdr 2 REQUIRED)
 find_package(fastrtps 2.12 REQUIRED)
-find_package(myframe REQUIRED)
+find_package(myframe 1.0 REQUIRED)
 
 #### sub dir
 add_subdirectory(service)
 add_subdirectory(src)
+add_subdirectory(examples)

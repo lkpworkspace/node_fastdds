@@ -5,6 +5,8 @@ All rights reserved.
 Author: 李柯鹏 <likepeng0418@163.com>
 ****************************************************************************/
 #include "node_fastdds.h"
+#include "myframe/common.h"
+#include "export.h"
 
 bool NodeFastDDS::LoadConfig() {
   auto config = GetConfig();
@@ -38,13 +40,14 @@ bool NodeFastDDS::LoadConfig() {
   return true;
 }
 
-int NodeFastDDS::Init(const char* param) {
-  (void)param;
+int NodeFastDDS::Init() {
   if (!LoadConfig()) {
     return -1;
   }
   node_.SetWriterDiscoveryCallback(
     std::bind(&NodeFastDDS::OnWriterDiscovery, this, std::placeholders::_1));
+  node_.SetReaderDiscoveryCallback(
+    std::bind(&NodeFastDDS::OnReaderDiscovery, this, std::placeholders::_1));
   if (!node_.Init(node_cfg_)) {
     return -1;
   }
@@ -61,24 +64,27 @@ void NodeFastDDS::Proc(const std::shared_ptr<const myframe::Msg>& msg) {
   }
 
   // 收到Pub消息
-  if (pub_list_.find(msg->GetDst()) == pub_list_.end()) {
-    LOG(INFO) << "create writer " << msg->GetDst();
-    auto writer = node_.CreateWriter(msg->GetDst());
+  if (pub_list_.find(msg->GetSrc()) == pub_list_.end()) {
+    LOG(INFO) << "create writer " << msg->GetSrc();
+    auto writer = node_.CreateWriter(msg->GetSrc());
     if (writer == nullptr) {
       LOG(WARNING) << *msg << " create writer failed";
       return;
     }
     PubInfo pub_info;
-    pub_info.topic = msg->GetDst();
+    pub_info.topic = msg->GetSrc();
     pub_info.writer = writer;
-    pub_list_[msg->GetDst()] = pub_info;
+    pub_list_[msg->GetSrc()] = pub_info;
   }
-  pub_list_[msg->GetDst()].writer->Write(msg->GetData());
+  auto writer = pub_list_[msg->GetSrc()].writer;
+  if (!writer->Write(msg->GetData())) {
+    LOG(ERROR) << "write msg failed";
+  }
 }
 
 void NodeFastDDS::CreateReader(
   const std::string& topic,
-  const std::string& sub_com) {
+  const std::string& sub_com_name) {
   std::lock_guard<std::mutex> lk(sub_mtx_);
   if (sub_list_.find(topic) == sub_list_.end()) {
     LOG(INFO) << "create reader " << topic;
@@ -99,6 +105,7 @@ void NodeFastDDS::CreateReader(
           send_msg->SetSrc(topic);
           send_msg->SetDst(com);
           send_msg->SetData(data);
+          send_msg->SetTransMode(myframe::Msg::TransMode::kIntra);
           app->Send(send_msg);
         }
       });
@@ -106,21 +113,18 @@ void NodeFastDDS::CreateReader(
       LOG(ERROR) << " create reader " << topic << " failed";
       return;
     }
-    info.sub_com.insert(topic);
+    info.sub_com.insert(sub_com_name);
     sub_list_[info.topic] = info;
-  }
-  if (!sub_com.empty()) {
+  } else if (!sub_com_name.empty()) {
     auto& info = sub_list_[topic];
-    if (info.sub_com.find(sub_com) == info.sub_com.end()) {
-      info.sub_com.insert(sub_com);
+    if (info.sub_com.find(sub_com_name) == info.sub_com.end()) {
+      info.sub_com.insert(sub_com_name);
     }
   }
   return;
 }
 
 void NodeFastDDS::OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info) {
-  LOG(INFO) << "writer discovery: " << info.topic_name
-    << ", status: " << static_cast<int>(info.status);
   // 获得当前进程的所有组件
   auto app = GetApp();
   if (app == nullptr) {
@@ -130,44 +134,26 @@ void NodeFastDDS::OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info) {
   if (app->GetState() != myframe::App::State::kRunning) {
     return;
   }
-  auto addr_list = app->GetAllUserModAddr();
-  // 判断本进程是否存在该组件
-  bool exist_com = false;
-  LOG_IF(INFO, enable_debug_log_) << "user mod:";
-  for (size_t i = 0; i < addr_list.size(); ++i) {
-    LOG_IF(INFO, enable_debug_log_) << "--- " << addr_list[i];
-    if (addr_list[i] == info.topic_name) {
-      exist_com = true;
-      break;
-    }
-  }
-  if (!exist_com) {
-    LOG_IF(WARNING, enable_debug_log_) << "not found " << info.topic_name;
-    return;
-  }
-  // 判断writer状态
-  if (info.status == myframe::WriterDiscoveryInfo::Status::kDiscovered) {
-    // 创建reader
-    CreateReader(info.topic_name, "");
-  } else if (info.status == myframe::WriterDiscoveryInfo::Status::kRemove) {
-    // 删除reader
-    // TODO
-  } else {
-    // nothing
-  }
+  // ...
 }
 
-#include "node_test.h"
+void NodeFastDDS::OnReaderDiscovery(const myframe::ReaderDiscoveryInfo& info) {
+  // 获得当前进程的所有组件
+  auto app = GetApp();
+  if (app == nullptr) {
+    return;
+  }
+  // 组件析构主线程会调用该函数造成死锁，这里判断运行状态避免死锁
+  if (app->GetState() != myframe::App::State::kRunning) {
+    return;
+  }
+  // ...
+}
+
 extern "C" MYFRAME_SUBMODULE_EXPORT std::shared_ptr<myframe::Actor> actor_create(
     const std::string& actor_name) {
   if (actor_name == "node") {
     return std::make_shared<NodeFastDDS>();
-  }
-  if (actor_name == "NodePubTest") {
-    return std::make_shared<NodePubTest>();
-  }
-  if (actor_name == "NodeSubTest") {
-    return std::make_shared<NodeSubTest>();
   }
   return nullptr;
 }

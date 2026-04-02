@@ -8,6 +8,7 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include <iostream>
 
+#include "myframe/log.h"
 #include "fastdds_common.h"
 
 namespace myframe {
@@ -23,7 +24,7 @@ Reader::Reader(
 {}
 
 Reader::~Reader() {
-  std::cout << "Reader begin deconstruct\n";
+  LOG(INFO) << "Reader begin deconstruct";
   if (reader_ != nullptr) {
     subscriber_->delete_datareader(reader_);
   }
@@ -33,21 +34,21 @@ Reader::~Reader() {
   if (subscriber_ != nullptr) {
     participant_->delete_subscriber(subscriber_);
   }
-  std::cout << "Reader deconstruct\n";
+  LOG(INFO) << "Reader deconstruct";
 }
 
 bool Reader::Init(const std::string& topic) {
-  std::cout << "create reader " << topic << std::endl;
-
   // Create the Subscriber
   subscriber_ = participant_->create_subscriber(
     SUBSCRIBER_QOS_DEFAULT, nullptr);
   if (subscriber_ == nullptr) {
+    LOG(ERROR) << "create dds subscriber failed";
     return false;
   }
 
   // Create the Topic
   if (!EnsureCreateTopic(participant_, topic, &topic_)) {
+    LOG(ERROR) << "create dds reader topic " << topic << " failed";
     return false;
   }
 
@@ -56,7 +57,8 @@ bool Reader::Init(const std::string& topic) {
   reader_ = subscriber_->create_datareader(
     topic_, DATAREADER_QOS_DEFAULT, this, dr_mask);
   if (reader_ == nullptr) {
-      return false;
+    LOG(ERROR) << "create dds reader failed";
+    return false;
   }
   name_ = topic;
   return true;
@@ -66,15 +68,15 @@ void Reader::on_subscription_matched(
     eprosima::fastdds::dds::DataReader*,
     const eprosima::fastdds::dds::SubscriptionMatchedStatus& info) {
   if (info.current_count_change == 1) {
-    std::cout << "Subscriber matched." << std::endl;
+    LOG(INFO) << "Subscriber " << name_ << " matched " << info.current_count;
   }
   else if (info.current_count_change == -1) {
-    std::cout << "Subscriber unmatched." << std::endl;
+    LOG(INFO) << "Subscriber " << name_ << " unmatched " << info.current_count;
   }
   else {
-      std::cout << info.current_count_change
-        << " is not a valid value for SubscriptionMatchedStatus "
-          "current count change" << std::endl;
+    LOG(WARNING) << info.current_count_change
+      << " is not a valid value for SubscriptionMatchedStatus "
+        "current count change";
   }
 }
 
@@ -83,10 +85,10 @@ void Reader::on_data_available(eprosima::fastdds::dds::DataReader* reader) {
   SampleInfo info;
   if (reader->take_next_sample(&msg, &info) == ReturnCode_t::RETCODE_OK) {
     if (info.valid_data) {
-      std::cout << "Message: " << msg.message()
-        << " RECEIVED." << std::endl;
       if (cb_) {
         cb_(name_, msg.message());
+      } else {
+        LOG(INFO) << "Message: " << msg.message() << " RECEIVED.";
       }
     }
   }

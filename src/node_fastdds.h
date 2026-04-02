@@ -14,7 +14,6 @@ Author: 李柯鹏 <likepeng0418@163.com>
 
 #include <glog/logging.h>
 
-#include "export.h"
 #include "myframe/msg.h"
 #include "myframe/actor.h"
 #include "myframe/app.h"
@@ -29,9 +28,6 @@ Author: 李柯鹏 <likepeng0418@163.com>
   a. 创建订阅topic，并将订阅地址保存
 3. 接收到外部消息
   a. 解析消息并发送给订阅地址列表
-
-  服务发现writer的topic:
-    如果topic与当前进程的存在的组件名字一致就创建READER订阅该消息
 */
 class NodeFastDDS : public myframe::Actor {
  public:
@@ -42,16 +38,17 @@ class NodeFastDDS : public myframe::Actor {
     LOG(INFO) << "NodeFastDDS deconstruct";
   }
 
-  int Init(const char* param) override;
+  int Init() override;
 
   void Proc(const std::shared_ptr<const myframe::Msg>& msg) override;
 
  private:
   bool LoadConfig();
   void OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info);
+  void OnReaderDiscovery(const myframe::ReaderDiscoveryInfo& info);
   void CreateReader(
     const std::string& topic,
-    const std::string& sub_com);
+    const std::string& sub_com_name);
 
   bool enable_debug_log_{false};
 

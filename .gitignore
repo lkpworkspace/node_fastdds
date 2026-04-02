@@ -36,3 +36,4 @@ build*
 output/
 export.h
 .DS_Store
+tmp.md

@@ -116,6 +116,7 @@ bool Node::Init(const NodeConfig &config) {
     eprosima::fastdds::dds::DomainParticipantFactory::get_instance()
       ->create_participant(domain_id, pqos, &listener_, p_mask);
   if (participant_ == nullptr) {
+    LOG(ERROR) << "create participant failed";
     return false;
   }
 
@@ -131,6 +132,7 @@ std::shared_ptr<Reader> Node::CreateReader(
       void(const std::string& topic, const std::string& data)> func) {
   auto reader = std::make_shared<Reader>(participant_, func);
   if (!reader->Init(topic)) {
+    LOG(ERROR) << "reader " << topic << "init failed";
     return nullptr;
   }
   return reader;
@@ -140,6 +142,7 @@ std::shared_ptr<Writer> Node::CreateWriter(
     const std::string& topic) {
   auto writer = std::make_shared<Writer>(participant_);
   if (!writer->Init(topic)) {
+    LOG(ERROR) << "writer " << topic << "init failed";
     return nullptr;
   }
   return writer;
@@ -148,6 +151,11 @@ std::shared_ptr<Writer> Node::CreateWriter(
 void Node::SetWriterDiscoveryCallback(
   std::function<void(const WriterDiscoveryInfo&)> func) {
   listener_.SetWriterDiscoveryCallback(func);
+}
+
+void Node::SetReaderDiscoveryCallback(
+    std::function<void(const ReaderDiscoveryInfo&)> func) {
+  listener_.SetReaderDiscoveryCallback(func);
 }
 
 }  // namespace myframe

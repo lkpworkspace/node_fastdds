@@ -56,6 +56,9 @@ class Node {
   void SetWriterDiscoveryCallback(
     std::function<void(const WriterDiscoveryInfo&)> func);
 
+  void SetReaderDiscoveryCallback(
+    std::function<void(const ReaderDiscoveryInfo&)> func);
+
  private:
   eprosima::fastdds::dds::DomainParticipant* participant_;
   eprosima::fastdds::dds::TypeSupport type_;

@@ -20,6 +20,17 @@ struct WriterDiscoveryInfo {
   std::string topic_name;
 };
 
+struct ReaderDiscoveryInfo {
+  enum class Status : uint8_t {
+    kDiscovered = 0,
+    kChangeQOS = 1,
+    kRemove = 2,
+    kIgnore = 3,
+  };
+  Status status;
+  std::string topic_name;
+};
+
 class NodeListener : public eprosima::fastdds::dds::DomainParticipantListener {
  public:
   NodeListener();
@@ -41,8 +52,15 @@ class NodeListener : public eprosima::fastdds::dds::DomainParticipantListener {
   void SetWriterDiscoveryCallback(
     std::function<void(const WriterDiscoveryInfo&)> cb);
 
+  void SetReaderDiscoveryCallback(
+    std::function<void(const ReaderDiscoveryInfo&)> cb);
+
  private:
   std::function<void(const WriterDiscoveryInfo&)> writer_discovery_callback_;
+  std::function<void(const ReaderDiscoveryInfo&)> reader_discovery_callback_;
 };
+
+std::ostream& operator<<(std::ostream& os, const WriterDiscoveryInfo& obj);
+std::ostream& operator<<(std::ostream& os, const ReaderDiscoveryInfo& obj);
 
 }  // namespace myframe
