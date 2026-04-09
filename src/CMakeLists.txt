@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.10)
 
+if(WIN32)
+  add_definitions(-DNOMINMAX)
+endif(WIN32)
+
 #### lib
 FILE(GLOB SRCS "*.cpp" "*.cc" "*.cxx")
 add_library(${PROJECT_NAME} SHARED
