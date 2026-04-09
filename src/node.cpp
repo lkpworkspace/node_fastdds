@@ -120,6 +120,15 @@ bool Node::Init(const NodeConfig &config) {
     return false;
   }
 
+  // participant info
+  const auto& participant_guid = participant_->guid();
+  LOG(INFO) << "participant_guid: " << participant_guid;
+  auto participant_names = participant_->get_participant_names();
+  LOG(INFO) << "participant_name:";
+  for (auto name : participant_names) {
+    LOG(INFO) << "  " << name;
+  }
+
   // Register the Type
   type_.register_type(participant_);
 

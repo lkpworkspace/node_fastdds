@@ -23,7 +23,7 @@ set(MYFRAME_INSTALL_SERVICE_DIR ${CMAKE_INSTALL_PREFIX}/service)
 find_package(Threads REQUIRED)
 find_package(fastcdr 2 REQUIRED)
 find_package(fastrtps 2.12 REQUIRED)
-find_package(myframe 1.0 REQUIRED)
+find_package(myframe 1.0.2 REQUIRED)
 
 #### sub dir
 add_subdirectory(service)

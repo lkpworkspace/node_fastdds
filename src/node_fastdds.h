@@ -46,6 +46,7 @@ class NodeFastDDS : public myframe::Actor {
   bool LoadConfig();
   void OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info);
   void OnReaderDiscovery(const myframe::ReaderDiscoveryInfo& info);
+  void OnReaderMsg(const std::string& topic, const std::string& data);
   void CreateReader(
     const std::string& topic,
     const std::string& sub_com_name);

@@ -92,23 +92,8 @@ void NodeFastDDS::CreateReader(
     info.topic = topic;
     info.reader = node_.CreateReader(
       info.topic,
-      [this](const std::string& topic, const std::string& data){
-        std::lock_guard<std::mutex> lk(sub_mtx_);
-        if (sub_list_.find(topic) == sub_list_.end()) {
-          return;
-        }
-        auto& sub_info = sub_list_[topic];
-        auto& sub_com_list = sub_info.sub_com;
-        auto app = GetApp();
-        for (auto& com : sub_com_list) {
-          auto send_msg = std::make_shared<myframe::Msg>();
-          send_msg->SetSrc(topic);
-          send_msg->SetDst(com);
-          send_msg->SetData(data);
-          send_msg->SetTransMode(myframe::Msg::TransMode::kIntra);
-          app->Send(send_msg);
-        }
-      });
+      std::bind(&NodeFastDDS::OnReaderMsg, this,
+        std::placeholders::_1, std::placeholders::_2));
     if (info.reader == nullptr) {
       LOG(ERROR) << " create reader " << topic << " failed";
       return;
@@ -122,6 +107,24 @@ void NodeFastDDS::CreateReader(
     }
   }
   return;
+}
+
+void NodeFastDDS::OnReaderMsg(const std::string& topic, const std::string& data) {
+  std::lock_guard<std::mutex> lk(sub_mtx_);
+  if (sub_list_.find(topic) == sub_list_.end()) {
+    return;
+  }
+  auto& sub_info = sub_list_[topic];
+  auto& sub_com_list = sub_info.sub_com;
+  auto app = GetApp();
+  for (auto& com : sub_com_list) {
+    auto send_msg = std::make_shared<myframe::Msg>();
+    send_msg->SetSrc(topic);
+    send_msg->SetDst(com);
+    send_msg->SetData(data);
+    send_msg->SetTransMode(myframe::Msg::TransMode::kIntra);
+    app->Send(send_msg);
+  }
 }
 
 void NodeFastDDS::OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info) {

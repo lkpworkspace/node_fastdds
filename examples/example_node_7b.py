@@ -10,6 +10,7 @@ import pymyframe as myframe
 class ExampleNodePub(myframe.Actor):
     def __init__(self):
         super().__init__()
+        self.num = 1
 
     def init(self):
         print(f"{self.getActorName()} init")
@@ -18,8 +19,24 @@ class ExampleNodePub(myframe.Actor):
 
     def proc(self, msg):
         if msg.getType() == "TIMER":
-            self.publish("hello, this is pub msg", "", myframe.Msg.TransMode_DDS)
+            self.publish(
+                f"hello, this is B pub msg {self.num}",
+                "",
+                myframe.Msg.TransMode_INTRA)
+            self.num += 1
             self.timeout("pub", 1000)
+
+class ExampleNodeSub(myframe.Actor):
+    def init(self):
+        print(f"{self.getActorName()} init")
+        self.subscribe(
+            "actor.PyActor.example_node_pub",
+            "",
+            myframe.Msg.TransMode_HYBRID)
+        return 0
+
+    def proc(self, msg):
+        print(f"ExampleNodeSubB: {msg.debugString()}, data: {msg.getData()}")
 
 # 初始化
 app = myframe.App()
@@ -41,6 +58,16 @@ res = app.addActor(example_node_pub,
     """
     {
         "instance_name":"example_node_pub"
+    }
+    """)
+if res == False:
+    exit(-1)
+
+example_node_sub = ExampleNodeSub()
+res = app.addActor(example_node_sub,
+    """
+    {
+        "instance_name":"example_node_sub"
     }
     """)
 if res == False:
