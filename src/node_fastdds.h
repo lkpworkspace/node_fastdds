@@ -47,9 +47,15 @@ class NodeFastDDS : public myframe::Actor {
   void OnWriterDiscovery(const myframe::WriterDiscoveryInfo& info);
   void OnReaderDiscovery(const myframe::ReaderDiscoveryInfo& info);
   void OnReaderMsg(const std::string& topic, const std::string& data);
-  void CreateReader(
-    const std::string& topic,
-    const std::string& sub_com_name);
+  void CreateReader(const std::shared_ptr<const myframe::Msg>& msg);
+  void Write(const std::shared_ptr<const myframe::Msg>& msg);
+  std::string GetTopicName(
+    const std::shared_ptr<const myframe::Msg>& msg,
+    bool sub_msg);
+  bool GetComMsgName(
+    const std::string& topic_name,
+    std::string* com_name,
+    std::string* msg_name);
 
   bool enable_debug_log_{false};
 

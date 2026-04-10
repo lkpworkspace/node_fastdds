@@ -12,6 +12,4 @@ cmake --build build_3rd -j --config Release
 ```sh
 mypm install --one-folder -p ${PWD}/output myframe,1.0.2
 mypm install --one-folder -p ${PWD}/output Fast-DDS,2.14.4
-# 需要编译python绑定时安装此依赖
-mypm install --one-folder -p ${PWD}/output swig,4.3.1
 ```
