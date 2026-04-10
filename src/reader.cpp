@@ -83,14 +83,22 @@ void Reader::on_subscription_matched(
 void Reader::on_data_available(eprosima::fastdds::dds::DataReader* reader) {
   TopicMsg msg;
   SampleInfo info;
-  if (reader->take_next_sample(&msg, &info) == ReturnCode_t::RETCODE_OK) {
-    if (info.valid_data) {
-      if (cb_) {
-        cb_(name_, msg.message());
-      } else {
-        LOG(INFO) << "Message: " << msg.message() << " RECEIVED.";
-      }
-    }
+  if (reader->take_next_sample(&msg, &info) != ReturnCode_t::RETCODE_OK) {
+    return;
+  }
+  if (!info.valid_data) {
+    return;
+  }
+  auto writer_guid = info.sample_identity.writer_guid();
+  auto local_guid = participant_->guid();
+  if (writer_guid.guidPrefix == local_guid.guidPrefix) {
+    // 忽略同一个participant(本进程)发送的消息
+    return;
+  }
+  if (cb_) {
+    cb_(name_, msg.message());
+  } else {
+    LOG(INFO) << "Message: " << msg.message() << " RECEIVED.";
   }
 }
 
